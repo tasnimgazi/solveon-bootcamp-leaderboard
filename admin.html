@@ -3,79 +3,117 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Admin Panel - SOLVEEOON Leaderboard</title>
+  <title>Admin Panel - SOLVEEOON Bootcamp</title>
   <script src="https://cdn.tailwindcss.com"></script>
 </head>
-<body class="bg-gray-100 min-h-screen p-8">
+<body class="bg-gray-100 min-h-screen p-6">
 
-  <div class="max-w-xl mx-auto bg-white p-6 rounded-lg shadow-md">
-    <h2 class="text-2xl font-bold mb-4 text-gray-800 border-b pb-2">Admin Control Panel</h2>
+  <div class="max-w-3xl mx-auto bg-white p-6 rounded-xl shadow-md">
+    <h2 class="text-2xl font-bold mb-4 text-gray-800 border-b pb-2">🎯 Task Marking Panel</h2>
     
-    <!-- Player Add Form -->
-    <form id="add-player-form" class="space-y-4 mb-6">
-      <div>
-        <label class="block text-sm font-medium text-gray-700">Participant Name</label>
-        <input type="text" id="player-name" placeholder="Enter name" required class="w-full mt-1 p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+    <!-- Student & Task Form -->
+    <form id="task-form" class="space-y-4 mb-8 bg-gray-50 p-4 rounded-lg border border-gray-200">
+      <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Student Name</label>
+          <input type="text" id="student-name" placeholder="e.g. Rahim" required class="w-full mt-1 p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Task Name / Day</label>
+          <input type="text" id="task-name" placeholder="e.g. Task 1 / Day 1" required class="w-full mt-1 p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
+        <div>
+          <label class="block text-sm font-medium text-gray-700">Marks Obtained</label>
+          <input type="number" id="task-score" placeholder="e.g. 10" required class="w-full mt-1 p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+        </div>
       </div>
-      <div>
-        <label class="block text-sm font-medium text-gray-700">Score</label>
-        <input type="number" id="player-score" placeholder="Enter score" required class="w-full mt-1 p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
-      </div>
-      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md font-semibold hover:bg-blue-700 transition">Add Participant</button>
+      
+      <button type="submit" class="w-full bg-blue-600 text-white py-2 rounded-md font-semibold hover:bg-blue-700 transition">
+        Submit Marks
+      </button>
     </form>
 
-    <h3 class="text-xl font-bold mb-3 text-gray-800">Manage Participants</h3>
-    <ul id="admin-player-list" class="divide-y divide-gray-200">
-      <!-- Live List -->
-    </ul>
+    <h3 class="text-xl font-bold mb-4 text-gray-800">Students Summary</h3>
+    <div id="admin-student-list" class="space-y-4">
+      <!-- Live Student Cards with Task details -->
+    </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
     import { getFirestore, collection, addDoc, onSnapshot, doc, deleteDoc } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
 
-    // 🔴 Firebase Console থেকে আপনার Config বসান
     const firebaseConfig = {
-  apiKey: "AIzaSyCPhtepEGUpgGCjxiRMffp_BR2ZA4Ok3M0",
-  authDomain: "solveeon-bootchamp-leaderboard.firebaseapp.com",
-  projectId: "solveeon-bootchamp-leaderboard",
-  storageBucket: "solveeon-bootchamp-leaderboard.firebasestorage.app",
-  messagingSenderId: "793950006602",
-  appId: "1:793950006602:web:e2f250cf9c53cda131e5b3",
-  measurementId: "G-GKDXV5FQ1S"
-};
+      apiKey: "AIzaSyCPhtepEGUpgGCjxiRMffp_BR2ZA40k3M0",
+      authDomain: "solveeon-bootcamp-leaderboard.firebaseapp.com",
+      projectId: "solveeon-bootcamp-leaderboard",
+      storageBucket: "solveeon-bootcamp-leaderboard.firebasestorage.app",
+      messagingSenderId: "793950006602",
+      appId: "1:793950006602:web:e2f250cf9c53cda131e5b3"
+    };
 
     const app = initializeApp(firebaseConfig);
     const db = getFirestore(app);
 
-    // Form submission
-    document.getElementById("add-player-form").addEventListener("submit", async (e) => {
+    // Save task entry
+    document.getElementById("task-form").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById("player-name").value;
-      const score = Number(document.getElementById("player-score").value);
+      const name = document.getElementById("student-name").value.trim();
+      const taskName = document.getElementById("task-name").value.trim();
+      const score = Number(document.getElementById("task-score").value);
 
-      await addDoc(collection(db, "players"), { name, score });
-      document.getElementById("add-player-form").reset();
-    });
-
-    // Fetch list for admin
-    onSnapshot(collection(db, "players"), (snapshot) => {
-      const list = document.getElementById("admin-player-list");
-      list.innerHTML = "";
-      snapshot.forEach((playerDoc) => {
-        const data = playerDoc.data();
-        const li = document.createElement("li");
-        li.className = "py-3 flex justify-between items-center";
-        li.innerHTML = `
-          <span><b class="text-gray-800">${data.name}</b> — <span class="text-blue-600">${data.score} pts</span></span>
-          <button onclick="deletePlayer('${playerDoc.id}')" class="bg-red-500 text-white px-3 py-1 text-xs rounded hover:bg-red-600">Delete</button>
-        `;
-        list.appendChild(li);
+      await addDoc(collection(db, "task_submissions"), {
+        name: name,
+        task: taskName,
+        score: score,
+        timestamp: new Date()
       });
+
+      document.getElementById("task-form").reset();
     });
 
-    window.deletePlayer = async (id) => {
-      await deleteDoc(doc(db, "players", id));
+    // Realtime List showing Total Marks per student
+    onSnapshot(collection(db, "task_submissions"), (snapshot) => {
+      const studentMap = {};
+
+      snapshot.forEach((docSnapshot) => {
+        const data = docSnapshot.data();
+        const docId = docSnapshot.id;
+
+        if (!studentMap[data.name]) {
+          studentMap[data.name] = { tasks: [], total: 0 };
+        }
+        studentMap[data.name].tasks.push({ id: docId, task: data.task, score: data.score });
+        studentMap[data.name].total += data.score;
+      });
+
+      const listContainer = document.getElementById("admin-student-list");
+      listContainer.innerHTML = "";
+
+      for (const [studentName, details] of Object.entries(studentMap)) {
+        const card = document.createElement("div");
+        card.className = "p-4 border rounded-lg bg-gray-50 shadow-sm";
+
+        let tasksHTML = details.tasks.map(t => 
+          `<li class="flex justify-between items-center text-sm text-gray-600 my-1 bg-white p-2 rounded border">
+            <span><b>${t.task}:</b> ${t.score} Marks</span>
+            <button onclick="deleteTask('${t.id}')" class="text-red-500 font-bold hover:underline">Remove</button>
+          </li>`
+        ).join("");
+
+        card.innerHTML = `
+          <div class="flex justify-between items-center border-b pb-2 mb-2">
+            <h4 class="text-lg font-bold text-gray-800">${studentName}</h4>
+            <span class="bg-blue-100 text-blue-800 text-sm font-semibold px-3 py-1 rounded-full">Total: ${details.total} Marks</span>
+          </div>
+          <ul class="pl-2">${tasksHTML}</ul>
+        `;
+        listContainer.appendChild(card);
+      }
+    });
+
+    window.deleteTask = async (id) => {
+      await deleteDoc(doc(db, "task_submissions", id));
     };
   </script>
 </body>
