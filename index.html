@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>SOLVEEOON Bootcamp Leaderboard</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-gray-900 text-white min-h-screen flex flex-col items-center p-6">
+
+  <h1 class="text-4xl font-extrabold mb-6 text-yellow-400">🏆 SOLVEEOON Bootcamp Leaderboard</h1>
+
+  <div class="w-full max-w-3xl bg-gray-800 rounded-xl shadow-xl overflow-hidden border border-gray-700">
+    <table class="w-full text-left border-collapse">
+      <thead>
+        <tr class="bg-gray-700 text-gray-300 uppercase text-sm border-b border-gray-600">
+          <th class="p-4">Rank</th>
+          <th class="p-4">Name</th>
+          <th class="p-4 text-right">Score</th>
+        </tr>
+      </thead>
+      <tbody id="leaderboard-data">
+        <!-- Live Firebase Data Loading -->
+      </tbody>
+    </table>
+  </div>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-app.js";
+    import { getFirestore, collection, query, orderBy, onSnapshot } from "https://www.gstatic.com/firebasejs/10.8.0/firebase-firestore.js";
+
+    // 🔴 Firebase Console থেকে আপনার Config বসান
+   const firebaseConfig = {
+  apiKey: "AIzaSyCPhtepEGUpgGCjxiRMffp_BR2ZA4Ok3M0",
+  authDomain: "solveeon-bootchamp-leaderboard.firebaseapp.com",
+  projectId: "solveeon-bootchamp-leaderboard",
+  storageBucket: "solveeon-bootchamp-leaderboard.firebasestorage.app",
+  messagingSenderId: "793950006602",
+  appId: "1:793950006602:web:e2f250cf9c53cda131e5b3",
+  measurementId: "G-GKDXV5FQ1S"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const db = getFirestore(app);
+
+    const q = query(collection(db, "players"), orderBy("score", "desc"));
+
+    onSnapshot(q, (snapshot) => {
+      const tableBody = document.getElementById("leaderboard-data");
+      tableBody.innerHTML = "";
+      let rank = 1;
+
+      snapshot.forEach((doc) => {
+        const data = doc.data();
+        const row = `
+          <tr class="border-b border-gray-700 hover:bg-gray-700 transition">
+            <td class="p-4 font-bold ${rank === 1 ? 'text-yellow-400 text-xl' : rank === 2 ? 'text-gray-300 text-lg' : rank === 3 ? 'text-amber-600 text-lg' : ''}">#${rank}</td>
+            <td class="p-4 font-medium">${data.name}</td>
+            <td class="p-4 text-right font-bold text-yellow-500">${data.score}</td>
+          </tr>
+        `;
+        tableBody.innerHTML += row;
+        rank++;
+      });
+    });
+  </script>
+</body>
+</html>
