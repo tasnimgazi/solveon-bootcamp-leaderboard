@@ -20,7 +20,7 @@
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Task Name / Day</label>
-          <input type="text" id="task-name" placeholder="e.g. Task 1 / Day 1" required class="w-full mt-1 p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
+          <input type="text" id="task-name" placeholder="e.g. Task 1" required class="w-full mt-1 p-2 border rounded-md focus:ring-2 focus:ring-blue-500 outline-none">
         </div>
         <div>
           <label class="block text-sm font-medium text-gray-700">Marks Obtained</label>
@@ -62,14 +62,18 @@
       const taskName = document.getElementById("task-name").value.trim();
       const score = Number(document.getElementById("task-score").value);
 
-      await addDoc(collection(db, "task_submissions"), {
-        name: name,
-        task: taskName,
-        score: score,
-        timestamp: new Date()
-      });
-
-      document.getElementById("task-form").reset();
+      try {
+        await addDoc(collection(db, "task_submissions"), {
+          name: name,
+          task: taskName,
+          score: score,
+          timestamp: new Date()
+        });
+        alert("Mark added successfully!");
+        document.getElementById("task-form").reset();
+      } catch (err) {
+        alert("Error saving data: " + err.message);
+      }
     });
 
     // Realtime List showing Total Marks per student
@@ -83,8 +87,8 @@
         if (!studentMap[data.name]) {
           studentMap[data.name] = { tasks: [], total: 0 };
         }
-        studentMap[data.name].tasks.push({ id: docId, task: data.task, score: data.score });
-        studentMap[data.name].total += data.score;
+        studentMap[data.name].tasks.push({ id: docId, task: data.task, score: Number(data.score) });
+        studentMap[data.name].total += Number(data.score);
       });
 
       const listContainer = document.getElementById("admin-student-list");
@@ -113,7 +117,9 @@
     });
 
     window.deleteTask = async (id) => {
-      await deleteDoc(doc(db, "task_submissions", id));
+      if (confirm("Delete this entry?")) {
+        await deleteDoc(doc(db, "task_submissions", id));
+      }
     };
   </script>
 </body>

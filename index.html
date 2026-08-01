@@ -22,7 +22,9 @@
         </tr>
       </thead>
       <tbody id="leaderboard-data">
-        <!-- Live Firebase Data Loading -->
+        <tr>
+          <td colspan="4" class="p-4 text-center text-gray-400">Loading data...</td>
+        </tr>
       </tbody>
     </table>
   </div>
@@ -51,14 +53,18 @@
         if (!studentMap[data.name]) {
           studentMap[data.name] = { tasks: [], total: 0 };
         }
-        studentMap[data.name].tasks.push({ task: data.task, score: data.score });
-        studentMap[data.name].total += data.score;
+        studentMap[data.name].tasks.push({ task: data.task, score: Number(data.score) });
+        studentMap[data.name].total += Number(data.score);
       });
 
-      // Sort by total score descending
       const sortedStudents = Object.entries(studentMap).sort((a, b) => b[1].total - a[1].total);
-
       const tableBody = document.getElementById("leaderboard-data");
+      
+      if (sortedStudents.length === 0) {
+        tableBody.innerHTML = `<tr><td colspan="4" class="p-4 text-center text-gray-400">No submission found yet. Add data from Admin panel.</td></tr>`;
+        return;
+      }
+
       tableBody.innerHTML = "";
       let rank = 1;
 
@@ -78,6 +84,8 @@
         tableBody.innerHTML += row;
         rank++;
       });
+    }, (error) => {
+      document.getElementById("leaderboard-data").innerHTML = `<tr><td colspan="4" class="p-4 text-center text-red-500">Error: ${error.message}</td></tr>`;
     });
   </script>
 </body>
